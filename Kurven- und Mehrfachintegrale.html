@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurven- und Mehrfachintegrale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: Lernmaterial für Maschinenbau-Studierende, ruhig und präzise
+   IDEA eine Tafel aus dem Lehrbuch der Technischen Mechanik, deren Abbildungen sich bewegen
+   PICTURE je Abschnitt eine große, laufende Abbildung: Feld mit wanderndem Bauteil, Säulenvolumen, Rohrquerschnitt
+   COLOUR weißes Papier, Tusche #10131a, Preußischblau #0b4f8a (positiv), Karmin #c1121f (Kraft, negativ); Nacht #0f1217
+   TYPE Literata 600 + Literata
+   LAYOUT Laptop: Abbildung links groß, Messwerte und Steuerung rechts; Telefon: Titel, Abbildung, Steuerung */
+:root{color-scheme:light;--bg:#ffffff;--ink:#10131a;--mute:#5b6270;--line:#d9dce2;--soft:#f3f5f8;--blue:#0b4f8a;--blue2:#7fb0de;--red:#c1121f;--field:#8a93a3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1217;--ink:#e9ecf1;--mute:#9aa3b2;--line:#2a303a;--soft:#171b22;--blue:#6aa7e0;--blue2:#2c5a86;--red:#ff6b6b;--field:#5d6676}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1217;--ink:#e9ecf1;--mute:#9aa3b2;--line:#2a303a;--soft:#171b22;--blue:#6aa7e0;--blue2:#2c5a86;--red:#ff6b6b;--field:#5d6676}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2{font-weight:600;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:18px;margin:1.1em 0 .3em}
+p{margin:.4em 0 .8em;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;width:100%;aspect-ratio:1/1;max-height:640px;border:1px solid var(--line);background:var(--bg);border-radius:6px;overflow:hidden}
+.fig.wide{aspect-ratio:4/3}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Literata,Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0}
+button{font:15px Literata,Georgia,serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+label.rng{display:block;margin:.6em 0;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:.8em 0}
+.read div{border-top:2px solid var(--ink);padding-top:6px}
+.read b{display:block;font-size:clamp(20px,2.4vw,26px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.chart{position:relative;height:190px;margin:.4em 0}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:grid;gap:6px;margin:.5em 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:18px;background:var(--soft);border-radius:3px}
+.bars:not(.plain) .bar .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.bar i{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.cur{font-weight:600}
+.box{border-left:3px solid var(--blue);padding:.2em 0 .2em 14px;margin:1em 0}
+.eq{overflow-x:auto;font-size:17px;padding:.3em 0}
+nav.scroll{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin-top:.6em}
+nav a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>Kurvenintegrale und Mehrfachintegrale in Bewegung</h1>
+<p>Begleitmaterial zum Mathe-2-Booklet, Sprint 3. Jede Abbildung lässt sich starten, anhalten und verändern. Die Zahlen werden live aus den Formeln berechnet.</p>
+<nav class="scroll"><a href="#kurven">Kurvenintegral im Vektorfeld</a><a href="#volumen">Doppelintegral als Volumen</a><a href="#rohr">Maschinenbau: Rohrquerschnitt</a></nav>
+</div>
+</header>
+
+<section class="band alt" id="kurven">
+<div class="wrap">
+<h2>Arbeit entlang eines Weges: Kurvenintegral im Vektorfeld</h2>
+<p>Ein Bauteil wird von <i>A</i>(1|0) nach <i>B</i>(0|1) bewegt. In jedem Augenblick zählt nur der Anteil der Kraft <span style="color:var(--red)">F</span> in Bewegungsrichtung <span style="color:var(--blue)">ṙ</span>: das Skalarprodukt <i>F</i>·<i>ṙ</i>. Aufsummiert ergibt das die Arbeit <i>W</i> = ∫ <i>F</i>·d<i>s</i> = ∫ <i>F</i>(<i>r</i>(<i>t</i>))·<i>ṙ</i>(<i>t</i>) d<i>t</i>. Die Spur färbt sich blau, wo das Feld mitschiebt, und rot, wo es bremst.</p>
+<div class="grid">
+<div>
+<div class="fig" id="f1"><svg id="s1" aria-label="Vektorfeld mit Weg und Bauteil"></svg></div>
+</div>
+<div>
+<h3>Kraftfeld</h3>
+<div class="ctl" id="fieldBtns"></div>
+<h3>Weg von A nach B</h3>
+<div class="ctl" id="pathBtns"></div>
+<div class="ctl"><button class="go" id="play1">▶ Abfahren</button><button id="reset1">Zurück auf Start</button></div>
+<div class="read">
+<div><b id="r1t">0,00</b><span>Parameter t</span></div>
+<div><b id="r1p">0,00</b><span>F·ṙ im Moment</span></div>
+<div><b id="r1w">0,00</b><span>Arbeit bisher W(t)</span></div>
+</div>
+<div class="chart"><svg id="c1" aria-label="Verlauf der Arbeit über t"></svg></div>
+<h3>Arbeit am Ziel, alle Wege im Vergleich</h3>
+<div class="bars" id="bars1"></div>
+<p class="note" id="msg1"></p>
+</div>
+</div>
+<div class="box" id="mb1"></div>
+</div>
+</section>
+
+<section class="band" id="volumen">
+<div class="wrap">
+<h2>Doppelintegral als Volumen: Säulen, Schnitte und der Satz von Fubini</h2>
+<p>Aufgabe aus dem Booklet: ∫<sub>−1</sub><sup>1</sup>∫<sub>0</sub><sup>3</sup> <i>x</i>²<i>e</i><sup><i>y</i></sup> d<i>x</i> d<i>y</i>. Das Rechteck wird in <i>n</i>×<i>n</i> Zellen zerlegt, über jeder Zelle steht eine Säule mit der Höhe des Funktionswerts in der Zellmitte. Die Summe der Säulenvolumen nähert das Integral an. <b>Schnittweise</b> zeigt Fubini: Erst wird jeder Streifen mit festem <i>y</i> aufsummiert (inneres Integral, Schnittfläche <i>A</i>(<i>y</i>)), dann die Streifen nacheinander (äußeres Integral).</p>
+<div class="grid">
+<div>
+<div class="fig wide" id="f2"><canvas id="cv2" aria-label="Säulen über dem Integrationsgebiet"></canvas></div>
+</div>
+<div>
+<label class="rng" for="n2">Zellen pro Richtung: <b id="n2v">8</b></label>
+<input type="range" id="n2" min="1" max="24" value="8">
+<div class="ctl"><button class="go" id="play2">▶ Verfeinern</button><button id="sweep2">Schnittweise (Fubini)</button></div>
+<div class="read">
+<div><b id="r2s">0</b><span>Säulensumme</span></div>
+<div><b id="r2e">21,15</b><span>exakt 9(e − 1/e)</span></div>
+<div><b id="r2d">0</b><span>Abweichung</span></div>
+</div>
+<h3>Schnittfläche A(y) = ∫₀³ x² e<sup>y</sup> dx = 9 e<sup>y</sup></h3>
+<div class="chart"><svg id="c2" aria-label="Schnittfläche A(y)"></svg></div>
+<p class="note">Die Fläche unter A(y) ist wieder das Volumen. Die Reihenfolge der Integration ist egal, weil über ein Rechteck integriert wird.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="rohr">
+<div class="wrap">
+<h2>Maschinenbau: Warum Wellen und Rahmen aus Rohr sind</h2>
+<p>Wie stark sich ein Träger oder eine Welle durchbiegt, bestimmt das Flächenträgheitsmoment <i>I<sub>x</sub></i> = ∬ <i>y</i>² d<i>A</i> des Querschnitts (Durchbiegung ∝ 1/(<i>E</i>·<i>I</i>)). In Polarkoordinaten wird der Kreisring zum Rechteck: <i>y</i> = <i>r</i> sin φ, d<i>A</i> = <i>r</i> d<i>r</i> dφ. Die Animation füllt die Zellen und summiert ihre Beiträge; dunkle Zellen liegen weit von der Biegeachse und zählen am meisten.</p>
+<div class="grid">
+<div>
+<div class="fig" id="f3"><svg id="s3" aria-label="Rohrquerschnitt mit Polarzellen"></svg></div>
+</div>
+<div>
+<label class="rng" for="wall">Wandstärke s bei Außendurchmesser 60 mm: <b id="wallv">5 mm</b></label>
+<input type="range" id="wall" min="1" max="30" value="5">
+<div class="ctl"><button class="go" id="play3">▶ Zellen summieren</button></div>
+<div class="read">
+<div><b id="r3i">0</b><span>Summe y²·r·dr·dφ in cm⁴</span></div>
+<div><b id="r3x">0</b><span>exakt π/4 (R₂⁴ − R₁⁴) in cm⁴</span></div>
+<div><b id="r3a">0</b><span>Fläche A in cm² (∝ Masse)</span></div>
+</div>
+<h3>Gleiche Masse, andere Form</h3>
+<div class="bars plain" id="bars3"></div>
+<p class="note" id="msg3"></p>
+<div class="eq">I<sub>x</sub> = ∫<sub>0</sub><sup>2π</sup>∫<sub>R₁</sub><sup>R₂</sup> r² sin²φ · r dr dφ = ¼(R₂⁴ − R₁⁴) · ∫<sub>0</sub><sup>2π</sup> sin²φ dφ = π/4 (R₂⁴ − R₁⁴)</div>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap note">Beispielwerte: Kran mit m = 200 kg und Schwenkradius r = 3 m; Rohr mit Außendurchmesser 60 mm. Alle übrigen Zahlen sind aus den Aufgaben des Booklets „Mathe 2, Sprint 3“ abgeleitet.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>(Math.abs(v)<5e-13?0:v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- 1  Kurvenintegral ---------- */
+const fields=[
+ {id:'g',name:'Gewichtskraft am Kran',F:(x,y)=>[0,-1],unit:' mgr'},
+ {id:'w',name:'Wirbelfeld F = (x+2y, 0)',F:(x,y)=>[x+2*y,0],unit:''}
+];
+const HP=Math.PI/2;
+const paths=[
+ {id:'q',name:'Viertelkreis (Schwenkarm)',p:t=>[Math.cos(HP*t),Math.sin(HP*t)],d:t=>[-HP*Math.sin(HP*t),HP*Math.cos(HP*t)]},
+ {id:'l',name:'Gerade',p:t=>[1-t,t],d:t=>[-1,1]},
+ {id:'h0',name:'Haken über (0|0)',p:t=>t<.5?[1-2*t,0]:[0,2*t-1],d:t=>t<.5?[-2,0]:[0,2]},
+ {id:'h1',name:'Haken über (1|1)',p:t=>t<.5?[1,2*t]:[2-2*t,1],d:t=>t<.5?[0,2]:[-2,0]},
+ {id:'c',name:'Kreis zurück nach A (geschlossen)',p:t=>[Math.cos(2*Math.PI*t),-Math.sin(2*Math.PI*t)],d:t=>[-2*Math.PI*Math.sin(2*Math.PI*t),-2*Math.PI*Math.cos(2*Math.PI*t)]}
+];
+const N=600;
+const cum=(f,pa)=>{const a=[0];let w=0;for(let i=0;i<N;i++){const t=(i+.5)/N,[x,y]=pa.p(t),[dx,dy]=pa.d(t),[Fx,Fy]=f.F(x,y);w+=(Fx*dx+Fy*dy)/N;a.push(w)}return a};
+let fi=0,pi=0,t1=0,run1=false,last1=0,curves=[];
+const recompute=()=>{curves=paths.map(pa=>cum(fields[fi],pa))};
+const lo=-1.3,hi=1.45;
+let S1={};
+const draw1Static=()=>{
+ const s=$('s1'),W=s.clientWidth,H=s.clientHeight,sz=Math.min(W,H),ox=(W-sz)/2,oy=(H-sz)/2;
+ const X=x=>ox+(x-lo)/(hi-lo)*sz,Y=y=>oy+(hi-y)/(hi-lo)*sz;S1={X,Y,sz};
+ const f=fields[fi],n=W<520?9:13,cell=(hi-lo)/n;let mx=0;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const[x,y]=[lo+(i+.5)*cell,lo+(j+.5)*cell],[a,b]=f.F(x,y);mx=Math.max(mx,Math.hypot(a,b))}
+ let ar='';
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const x=lo+(i+.5)*cell,y=lo+(j+.5)*cell,[a,b]=f.F(x,y),m=Math.hypot(a,b);if(m<1e-9)continue;
+  const L=.42*cell*(m/mx),ux=a/m,uy=b/m,x1=x-ux*L,y1=y-uy*L,x2=x+ux*L,y2=y+uy*L;
+  const hx=X(x2),hy=Y(y2),ang=Math.atan2(-(uy),ux),hs=Math.max(4,sz/110);
+  ar+=`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${hx}" y2="${hy}"/><path d="M${hx},${hy} l${-hs*Math.cos(ang-.45)},${-hs*Math.sin(ang-.45)} M${hx},${hy} l${-hs*Math.cos(ang+.45)},${-hs*Math.sin(ang+.45)}"/>`;
+ }
+ const pa=paths[pi];let pd='';for(let i=0;i<=200;i++){const[x,y]=pa.p(i/200);pd+=(i?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1)}
+ s.innerHTML=`<g stroke="var(--line)" stroke-width="1"><line x1="${X(lo)}" y1="${Y(0)}" x2="${X(hi)}" y2="${Y(0)}"/><line x1="${X(0)}" y1="${Y(lo)}" x2="${X(0)}" y2="${Y(hi)}"/></g>
+ <g stroke="var(--field)" stroke-width="1.4" fill="none">${ar}</g>
+ <path d="${pd}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 5"/>
+ <g id="trail" fill="none" stroke-width="5" stroke-linecap="round"></g>
+ <circle cx="${X(1)}" cy="${Y(0)}" r="5" fill="var(--ink)"/><text x="${X(1)+8}" y="${Y(0)+20}">A</text>
+ <circle cx="${X(0)}" cy="${Y(1)}" r="5" fill="var(--ink)"/><text x="${X(0)-22}" y="${Y(1)-8}">B</text>
+ <text x="${X(hi)-16}" y="${Y(0)-8}">x</text><text x="${X(0)+8}" y="${Y(hi)+16}">y</text>
+ <g id="dyn"><line id="aF" stroke="var(--red)" stroke-width="3"/><path id="aFh" fill="var(--red)"/><line id="aV" stroke="var(--blue)" stroke-width="3"/><path id="aVh" fill="var(--blue)"/>
+ <rect id="tok" width="${sz/26}" height="${sz/26}" rx="3" fill="var(--ink)"/></g>`;
+ draw1Dyn();
+};
+const arrowTo=(lid,hid,x0,y0,x1,y1)=>{const l=$(lid),h=$(hid);l.setAttribute('x1',x0);l.setAttribute('y1',y0);l.setAttribute('x2',x1);l.setAttribute('y2',y1);
+ const a=Math.atan2(y1-y0,x1-x0),s=10,len=Math.hypot(x1-x0,y1-y0);h.setAttribute('d',len<2?'':`M${x1},${y1} L${x1-s*Math.cos(a-.4)},${y1-s*Math.sin(a-.4)} L${x1-s*Math.cos(a+.4)},${y1-s*Math.sin(a+.4)}Z`)};
+const draw1Dyn=()=>{
+ if(!S1.X)return;const{X,Y,sz}=S1,f=fields[fi],pa=paths[pi],t=Math.max(0,Math.min(t1,1));
+ const[x,y]=pa.p(Math.min(t,.9999)),[dx,dy]=pa.d(Math.min(t,.9999)),[Fx,Fy]=f.F(x,y);
+ const tok=$('tok'),k=sz/26;tok.setAttribute('x',X(x)-k/2);tok.setAttribute('y',Y(y)-k/2);
+ const fm=Math.hypot(Fx,Fy)||1,fs=sz*.13*(fi?Math.min(1,fm/3):1),dm=Math.hypot(dx,dy)||1;
+ arrowTo('aF','aFh',X(x),Y(y),X(x+Fx/fm*fs/sz*(hi-lo)),Y(y+Fy/fm*fs/sz*(hi-lo)));
+ arrowTo('aV','aVh',X(x),Y(y),X(x+dx/dm*.16*(hi-lo)/1.3),Y(y+dy/dm*.16*(hi-lo)/1.3));
+ let pos='',neg='';const steps=Math.round(t*160);
+ for(let i=0;i<steps;i++){const ta=i/160,tb=(i+1)/160,[xa,ya]=pa.p(ta),[xb,yb]=pa.p(tb),[ddx,ddy]=pa.d((ta+tb)/2),[gx,gy]=f.F((xa+xb)/2,(ya+yb)/2),pw=gx*ddx+gy*ddy;
+  const seg=`M${X(xa).toFixed(1)},${Y(ya).toFixed(1)}L${X(xb).toFixed(1)},${Y(yb).toFixed(1)}`;if(pw>1e-9)pos+=seg;else if(pw<-1e-9)neg+=seg;}
+ $('trail').innerHTML=`<path d="${pos}" stroke="var(--blue)"/><path d="${neg}" stroke="var(--red)"/>`;
+ const idx=Math.round(t*N),w=curves[pi][idx];
+ $('r1t').textContent=fmt(t);$('r1p').textContent=fmt(Fx*dx+Fy*dy);$('r1w').textContent=fmt(w)+f.unit;
+ drawChart1(t);
+};
+const drawChart1=t=>{
+ const s=$('c1'),W=s.clientWidth,H=s.clientHeight,m={l:44,r:12,t:12,b:28};
+ let mn=0,mx=0;curves.forEach(c=>c.forEach(v=>{mn=Math.min(mn,v);mx=Math.max(mx,v)}));if(mx-mn<1e-9){mx=1;mn=-1}
+ const X=u=>m.l+u*(W-m.l-m.r),Y=v=>m.t+(mx-v)/(mx-mn)*(H-m.t-m.b);
+ const line=(c,upto)=>c.slice(0,upto+1).map((v,i)=>(i?'L':'M')+X(i/N).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ const k=Math.round(Math.min(t,1)*N),c=curves[pi];
+ const others=curves.map((cv,j)=>j===pi?'':`<path d="${line(cv,N)}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ s.innerHTML=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>
+ <text x="4" y="${Y(mx)+5}">${fmt(mx,1)}</text><text x="4" y="${Y(mn)+5}">${fmt(mn,1)}</text>
+ <text x="${(m.l+W)/2}" y="${H-6}">t</text><text x="${m.l-4}" y="${H-6}">0</text><text x="${W-m.r-10}" y="${H-6}">1</text>
+ ${others}<path d="${line(c,N)}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+ <path d="${line(c,k)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${X(k/N)}" cy="${Y(c[k])}" r="5" fill="var(--ink)"/>`;
+};
+const drawBars1=()=>{
+ const f=fields[fi],fin=curves.map(c=>c[N]),mx=Math.max(...fin.map(Math.abs),1e-9);
+ $('bars1').innerHTML=paths.map((pa,j)=>{const v=fin[j],w=Math.abs(v)/mx*50;
+  return `<div class="bar${j===pi?' cur':''}"><span>${pa.name}</span><div class="tr"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${v>=0?'var(--blue)':'var(--red)'}"></i></div><em>${fmt(v)}${f.unit}</em></div>`}).join('');
+ const open=fin.slice(0,4),same=Math.max(...open)-Math.min(...open)<1e-6;
+ $('msg1').textContent=same?'Alle Wege von A nach B liefern dieselbe Arbeit, der geschlossene Weg liefert 0: Das Feld hat eine Stammfunktion (f = −mgy), das Kurvenintegral ist wegunabhängig.'
+  :'Jeder Weg liefert eine andere Arbeit, und über den geschlossenen Kreis kommt nicht 0 heraus (2π, wie in der Aufgabe „Arbeit im Kraftfeld“): Das Feld hat keine Stammfunktion, denn ∂Fx/∂y = 2 ≠ 0 = ∂Fy/∂x.';
+ const W=curves[0][N],J=200*9.81*3;
+ $('mb1').innerHTML=fi===0?`<b>Beispiel Kran:</b> Ein Bauteil mit m = 200 kg hängt am Schwenkarm (r = 3 m) und wird von A nach B gehoben. Das Gewichtsfeld verrichtet W = ${fmt(W)} mgr = ${fmt(W*J/1000)} kJ, der Antrieb muss also die Hubarbeit ${fmt(-W*J/1000)} kJ aufbringen, egal ob der Arm schwenkt oder die Last erst seitlich und dann senkrecht fährt. Nur der Höhenunterschied zählt.`
+  :`<b>Ohne Stammfunktion gibt es keine „Hubarbeit“:</b> Beim Wirbelfeld hängt der Energiebedarf vom Weg ab. Technisch tritt das bei Wirbelströmungen oder umlaufenden Magnetfeldern auf: Jeder Umlauf setzt Energie um, so wie hier W = 2π pro Kreis.`;
+};
+const setBtns=()=>{
+ $('fieldBtns').innerHTML=fields.map((f,j)=>`<button data-f="${j}" aria-pressed="${j===fi}">${f.name}</button>`).join('');
+ $('pathBtns').innerHTML=paths.map((p,j)=>`<button data-p="${j}" aria-pressed="${j===pi}">${p.name}</button>`).join('');
+};
+const loop1=ts=>{if(!run1)return;const dt=Math.max(0,Math.min(.05,(ts-last1)/1000));last1=ts;t1+=dt/4.5;if(t1>=1){t1=1;run1=false;$('play1').textContent='▶ Abfahren'}draw1Dyn();if(run1)requestAnimationFrame(loop1)};
+const play1=()=>{if(t1>=1)t1=0;run1=!run1;$('play1').textContent=run1?'❚❚ Anhalten':'▶ Abfahren';if(run1){last1=performance.now();requestAnimationFrame(loop1)}};
+$('fieldBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fi=+b.dataset.f;recompute();setBtns();draw1Static();drawBars1()});
+$('pathBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.p;t1=0;setBtns();draw1Static();drawBars1();if(!reduce&&!run1)play1()});
+$('play1').addEventListener('click',play1);
+$('reset1').addEventListener('click',()=>{run1=false;t1=0;$('play1').textContent='▶ Abfahren';draw1Dyn()});
+recompute();setBtns();
+
+/* ---------- 2  Doppelintegral ---------- */
+const f2=(x,y)=>x*x*Math.exp(y),EX=9*(Math.E-1/Math.E),FM=9*Math.E;
+let n2=8,k2=-1,run2=false,mode2='',last2=0,acc2=0;
+const cv=$('cv2');
+const riem=n=>{let s=0;const dx=3/n,dy=2/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++)s+=f2((i+.5)*dx,-1+(j+.5)*dy)*dx*dy;return s};
+const hex2rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const v=parseInt(h,16);return[v>>16&255,v>>8&255,v&255]};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=(c,k=1)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')})`;
+const draw2=()=>{
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const ink=css('--ink'),mute=css('--mute'),line=css('--line'),cA=hex2rgb(css('--blue2')),cB=hex2rgb(css('--blue')),red=css('--red');
+ const O=[W*.5,H*.3],eu=[W*.34,H*.2],ev=[-W*.3,H*.2],Hh=H*.48;
+ const P=(u,v,h)=>[O[0]+u*eu[0]+v*ev[0],O[1]+u*eu[1]+v*ev[1]-h*Hh];
+ const poly=(pts,fill,stroke)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=.6;g.stroke()}};
+ poly([P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],null,line);
+ const n=n2,cells=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)cells.push([i,j]);cells.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
+ for(const[i,j]of cells){
+  const u0=i/n,u1=(i+1)/n,v0=j/n,v1=(j+1)/n,x=(i+.5)*3/n,y=-1+(j+.5)*2/n,h=f2(x,y)/FM;
+  const active=mode2!=='sweep'||j<=k2,hot=mode2==='sweep'&&j===k2;
+  let c=mix(cA,cB,Math.sqrt(h));if(hot)c=hex2rgb(red);
+  const st=n>14?null:'rgba(0,0,0,.25)';
+  if(!active){poly([P(u0,v0,h),P(u1,v0,h),P(u1,v1,h),P(u0,v1,h)],null,line);continue}
+  poly([P(u1,v0,0),P(u1,v1,0),P(u1,v1,h),P(u1,v0,h)],rgb(c,.78),st);
+  poly([P(u0,v1,0),P(u1,v1,0),P(u1,v1,h),P(u0,v1,h)],rgb(c,.62),st);
+  poly([P(u0,v0,h),P(u1,v0,h),P(u1,v1,h),P(u0,v1,h)],rgb(c,1.12),st);
+ }
+ g.font='14px Literata, Georgia, serif';g.fillStyle=ink;
+ const lx=P(1,0,0),ly=P(0,1,0),lo2=P(0,0,0);
+ g.fillText('x = 3',lx[0]+6,lx[1]+16);g.fillText('y = 1',ly[0]-44,ly[1]+18);g.fillText('(0 | −1)',lo2[0]-24,lo2[1]-10);
+ g.fillStyle=mute;g.fillText('Höhe = x² eʸ',12,22);
+ const s=riem(n);
+ if(mode2==='sweep'){$('r2s').textContent=fmt(acc2);}else{$('r2s').textContent=fmt(s);}
+ $('r2d').textContent=fmt((mode2==='sweep'?acc2-EX:s-EX)/EX*100,1)+' %';
+ drawChart2();
+};
+const drawChart2=()=>{
+ const s=$('c2'),W=s.clientWidth,H=s.clientHeight,m={l:40,r:12,t:10,b:26},A=y=>9*Math.exp(y),mx=9*Math.E;
+ const X=y=>m.l+(y+1)/2*(W-m.l-m.r),Y=v=>m.t+(1-v/mx)*(H-m.t-m.b);
+ let d='';for(let i=0;i<=80;i++){const y=-1+2*i/80;d+=(i?'L':'M')+X(y).toFixed(1)+','+Y(A(y)).toFixed(1)}
+ let bars='';const n=n2,dy=2/n,lim=mode2==='sweep'?k2:n-1;
+ for(let j=0;j<=lim;j++){let a=0;for(let i=0;i<n;i++)a+=f2((i+.5)*3/n,-1+(j+.5)*dy)*3/n;const x0=X(-1+j*dy),x1=X(-1+(j+1)*dy);
+  bars+=`<rect x="${x0}" y="${Y(a)}" width="${Math.max(0,x1-x0-1)}" height="${Y(0)-Y(a)}" fill="${mode2==='sweep'&&j===k2?'var(--red)':'var(--blue2)'}"/>`}
+ s.innerHTML=`${bars}<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>
+ <text x="${m.l-6}" y="${H-6}">−1</text><text x="${W-m.r-10}" y="${H-6}">1</text><text x="${(m.l+W)/2}" y="${H-6}">y</text><text x="4" y="${Y(mx)+12}">${fmt(mx,1)}</text>`;
+};
+const stop2=()=>{run2=false;$('play2').textContent='▶ Verfeinern';$('sweep2').textContent='Schnittweise (Fubini)'};
+const loop2=ts=>{if(!run2)return;if(ts-last2>(mode2==='sweep'?Math.max(120,1400/n2):700)){last2=ts;
+ if(mode2==='refine'){n2=n2>=24?1:Math.min(24,n2<4?n2+1:Math.round(n2*1.5));$('n2').value=n2;$('n2v').textContent=n2;if(n2===24)stop2()}
+ else{k2++;if(k2>=n2){k2=n2-1;stop2()}else{let a=0;for(let i=0;i<n2;i++)a+=f2((i+.5)*3/n2,-1+(k2+.5)*2/n2)*3/n2;acc2+=a*2/n2}}
+ draw2()}if(run2)requestAnimationFrame(loop2)};
+$('play2').addEventListener('click',()=>{if(run2&&mode2==='refine'){stop2();return}mode2='refine';k2=-1;run2=true;if(n2>=24)n2=1;$('play2').textContent='❚❚ Anhalten';$('sweep2').textContent='Schnittweise (Fubini)';last2=0;requestAnimationFrame(loop2)});
+$('sweep2').addEventListener('click',()=>{if(run2&&mode2==='sweep'){stop2();return}mode2='sweep';k2=-1;acc2=0;run2=true;$('sweep2').textContent='❚❚ Anhalten';$('play2').textContent='▶ Verfeinern';last2=0;draw2();requestAnimationFrame(loop2)});
+$('n2').addEventListener('input',e=>{n2=+e.target.value;$('n2v').textContent=n2;stop2();mode2='';k2=-1;draw2()});
+
+/* ---------- 3  Rohr ---------- */
+const R2=30;let sw=5,c3=0,run3=false,last3=0;const NR=6,NP=36;
+const geo=()=>{const R1=R2-sw;return{R1,I:Math.PI/4*(R2**4-R1**4),A:Math.PI*(R2*R2-R1*R1)}};
+const sumTo=k=>{const{R1}=geo(),dr=(R2-R1)/NR,dp=2*Math.PI/NP;let s=0;for(let q=0;q<k;q++){const ip=Math.floor(q/NR),ir=q%NR,r=R1+(ir+.5)*dr,ph=(ip+.5)*dp;s+=(r*Math.sin(ph))**2*r*dr*dp}return s};
+const draw3=()=>{
+ const s=$('s3'),W=s.clientWidth,H=s.clientHeight,cx=W/2,cy=H/2,sc=Math.min(W,H)*.42/R2,{R1,I,A}=geo(),dr=(R2-R1)/NR,dp=2*Math.PI/NP;
+ const arc=(r0,r1,p0,p1)=>{const a=(r,p)=>[cx+r*sc*Math.cos(p),cy-r*sc*Math.sin(p)],[x0,y0]=a(r1,p0),[x1,y1]=a(r1,p1),[x2,y2]=a(r0,p1),[x3,y3]=a(r0,p0);
+  return `M${x0},${y0}A${r1*sc},${r1*sc} 0 0 0 ${x1},${y1}L${x2},${y2}A${r0*sc},${r0*sc} 0 0 1 ${x3},${y3}Z`};
+ let cells='';const tot=NR*NP;
+ for(let q=0;q<tot;q++){const ip=Math.floor(q/NR),ir=q%NR,r0=R1+ir*dr,r1=r0+dr,p0=ip*dp,p1=p0+dp,ym=(r0+dr/2)*Math.sin(p0+dp/2),w=(ym/R2)**2;
+  const on=q<c3;cells+=`<path d="${arc(r0,r1,p0,p1)}" fill="${on?`color-mix(in srgb, var(--blue) ${Math.round(15+85*w)}%, var(--bg))`:'none'}" stroke="var(--line)" stroke-width=".7"/>`}
+ const q=Math.min(c3,tot)-1;let hl='';
+ if(q>=0&&c3<tot){const ip=Math.floor(q/NR),ir=q%NR,r0=R1+ir*dr;hl=`<path d="${arc(r0,r0+dr,ip*dp,(ip+1)*dp)}" fill="var(--red)"/>`}
+ s.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R2*sc}" fill="none" stroke="var(--ink)" stroke-width="2"/>${R1>0?`<circle cx="${cx}" cy="${cy}" r="${R1*sc}" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}
+ ${cells}${hl}<line x1="${cx-R2*sc-14}" x2="${cx+R2*sc+14}" y1="${cy}" y2="${cy}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="8 4 2 4"/>
+ <text x="${cx-R2*sc-10}" y="${cy-10}">x (Biegeachse)</text><text x="${cx-R2*sc}" y="${cy-R2*sc-10}">Ø 60 mm, s = ${sw} mm</text>
+ <text x="${cx-24}" y="${cy+R2*sc+24}">dA = r·dr·dφ</text>`;
+ $('r3i').textContent=fmt(sumTo(Math.min(c3,tot))/1e4);$('r3x').textContent=fmt(I/1e4);$('r3a').textContent=fmt(A/100);
+ const Rv=Math.sqrt(R2*R2-R1*R1),Iv=Math.PI/4*Rv**4,Ifull=Math.PI/4*R2**4,mx=Ifull;
+ const rows=[['Rohr Ø 60 × '+sw,I],['Vollstab, gleiche Masse (Ø '+fmt(2*Rv,1)+')',Iv],['Vollstab Ø 60',Ifull]];
+ $('bars3').innerHTML=rows.map(([n,v],j)=>`<div class="bar${j===0?' cur':''}"><span>${n}</span><div class="tr" style="background:var(--soft)"><i style="left:0;width:${v/mx*100}%;background:${j===0?'var(--blue)':'var(--field)'}"></i></div><em>${fmt(v/1e4,1)} cm⁴</em></div>`).join('');
+ $('msg3').textContent=sw>=30?'Ohne Bohrung sind Rohr und Vollstab gleich.':`Bei gleicher Masse ist das Rohr ${fmt(I/Iv,1)}-mal so steif wie der Vollstab, weil sein Material weit von der Biegeachse liegt (y² wächst quadratisch). Gegenüber dem Vollstab Ø 60 spart es ${fmt((1-A/(Math.PI*R2*R2))*100,0)} % Material bei ${fmt(I/Ifull*100,0)} % der Steifigkeit.`;
+};
+const loop3=ts=>{if(!run3)return;if(ts-last3>16){last3=ts;c3+=2;if(c3>=NR*NP){c3=NR*NP;run3=false;$('play3').textContent='▶ Zellen summieren'}draw3()}if(run3)requestAnimationFrame(loop3)};
+$('play3').addEventListener('click',()=>{if(run3){run3=false;$('play3').textContent='▶ Zellen summieren';return}if(c3>=NR*NP)c3=0;run3=true;$('play3').textContent='❚❚ Anhalten';requestAnimationFrame(loop3)});
+$('wall').addEventListener('input',e=>{sw=+e.target.value;$('wallv').textContent=sw+' mm';draw3()});
+
+/* ---------- start ---------- */
+c3=NR*NP;t1=reduce?1:0;
+const all=()=>{draw1Static();drawBars1();draw2();draw3()};
+const ro=new ResizeObserver(()=>all());[$('f1'),$('f2'),$('f3'),$('c1'),$('c2')].forEach(el=>ro.observe(el));
+const mo=new MutationObserver(()=>all());mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+all();
+if(!reduce){play1();setTimeout(()=>{if(!run2)$('sweep2').click()},1500)}
+}
+</script>
+</body>
+</html>
