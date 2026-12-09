@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vellazeit Winterkalender</title>
+<meta name="claude:search" content="Ein geteilter Belegungskalender für eine Ferienwohnung von Dezember 2026 bis April 2027. Wer den Link hat, meldet sich mit Spitznamen an, trägt Aufenthalte ein, ändert oder löscht sie, und eine Historie zeigt, wer was wann gemacht hat. Verschneite Berglandschaft mit Pinguin auf Ski, Fuchs auf dem Snowboard und Schneemann. Ähnlich einem Hüttenbuch oder Buchungsplan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, gemütlich, wie ein Hüttenbuch an der Skihütte
+   IDEA: die Belegungstafel einer Skihütte, an die jeder seinen Aufenthalt pinnt
+   PICTURE: verschneite Berge mit Pinguin auf Ski, Fuchs auf Snowboard, Schneemann
+   COLOUR and TYPE: Schneeweiß, tiefes Gletscherblau, Pistenrot als Akzent; Fredoka + Nunito
+   LAYOUT: Illustrationsband oben, Kalender groß, rechts Belegungen und Historie */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbff,#0f1a2b);--panel:light-dark(#ffffff,#16243a);--ink:light-dark(#10223d,#e9f1fb);--mute:light-dark(#5a6b82,#9fb1c8);--line:light-dark(#dce6f2,#26395a);--blue:light-dark(#1d5fd1,#6aa3ff);--red:#d7263d;--sky1:light-dark(#bfe0ff,#1b2f55);--sky2:light-dark(#eaf5ff,#0f1a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.day:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn-p{background:var(--red);border-color:var(--red);color:#fff}
+.btn-b{background:var(--blue);border-color:var(--blue);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(170px,26vw,290px)}
+.head{position:absolute;inset:0 auto auto 0;padding:clamp(16px,3vw,32px) max(5vw,16px);max-width:min(560px,60%)}
+.head h1{font-size:clamp(28px,4.4vw,48px);color:light-dark(#10223d,#ffffff)}
+.head p{margin:6px 0 0;font-weight:600;color:light-dark(#2c4466,#c9daf0)}
+.flake{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(320px)}}
+@media(max-width:600px){.head{position:static;max-width:none;padding-bottom:0}.hero svg{height:150px}}
+</style>
+<header class="hero">
+  <div class="head">
+    <h1>Unsere Ferienwohnung im Schnee</h1>
+    <p>Belegung Dezember 2026 bis April 2027</p>
+  </div>
+  <svg viewBox="0 0 1200 290" preserveAspectRatio="xMidYMax slice" aria-label="Winterlandschaft mit Pinguin auf Ski, Fuchs auf Snowboard und Schneemann" role="img">
+    <defs>
+      <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d6e6f7"/><stop offset="1" stop-color="#9db8d8"/></linearGradient>
+      <linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3eef9"/></linearGradient>
+      <g id="tree"><rect x="-4" y="0" width="8" height="14" fill="#6b4a2f"/><path d="M0-58 22-10H-22Z" fill="#1f6b4f"/><path d="M0-42 18 0H-18Z" fill="#185a42"/><path d="M0-58 9-40-9-40Z" fill="#fff"/><path d="M-12-22 0-30 12-22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+    </defs>
+    <path d="M520 290 760 60 880 170 960 100 1200 260V290Z" fill="url(#mt)"/>
+    <path d="M760 60 800 100 780 110 820 140 760 120 720 100Z" fill="#fff"/>
+    <path d="M300 290 560 120 720 290Z" fill="#c6d9ee"/>
+    <path d="M560 120 600 150 575 158 610 185 548 160Z" fill="#fff"/>
+    <path d="M0 250Q300 200 600 240T1200 220V290H0Z" fill="url(#sn)"/>
+    <path d="M0 270Q400 240 800 268T1200 262" fill="none" stroke="#c9dbee" stroke-width="3"/>
+    <use href="#tree" x="660" y="236"/><use href="#tree" x="700" y="246" transform="translate(700 246) scale(.8) translate(-700 -246)"/>
+    <use href="#tree" x="1130" y="222"/><use href="#tree" x="1080" y="232"/><use href="#tree" x="380" y="236"/>
+    <!-- Schneemann -->
+    <g transform="translate(1000 205)">
+      <ellipse cx="0" cy="48" rx="34" ry="7" fill="#b9cde4"/>
+      <circle cx="0" cy="26" r="26" fill="#fff" stroke="#d3e1f0" stroke-width="2"/>
+      <circle cx="0" cy="-12" r="19" fill="#fff" stroke="#d3e1f0" stroke-width="2"/>
+      <circle cx="0" cy="-42" r="14" fill="#fff" stroke="#d3e1f0" stroke-width="2"/>
+      <rect x="-13" y="-70" width="26" height="16" rx="2" fill="#10223d"/><rect x="-19" y="-56" width="38" height="5" rx="2" fill="#10223d"/>
+      <path d="M0-41 16-38 0-36Z" fill="#f08a24"/><circle cx="-5" cy="-46" r="2" fill="#10223d"/><circle cx="5" cy="-46" r="2" fill="#10223d"/>
+      <path d="M-14-28Q0-22 14-28V-22Q0-16-14-22Z" fill="var(--red)"/><path d="M8-24 12-6 4-6Z" fill="var(--red)"/>
+      <circle cx="0" cy="-10" r="2.5" fill="#10223d"/><circle cx="0" cy="2" r="2.5" fill="#10223d"/>
+      <path d="M-18-12-46-30M18-12 44-34" stroke="#6b4a2f" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Pinguin auf Ski -->
+    <g transform="translate(860 214) rotate(8)">
+      <path d="M-46 40H50Q58 40 60 34" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-40 46H56Q64 46 66 40" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-26 0-40 44M24-2 40 44" stroke="#5a6b82" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="0" cy="6" rx="22" ry="30" fill="#18202c"/>
+      <ellipse cx="2" cy="12" rx="14" ry="22" fill="#fff"/>
+      <circle cx="0" cy="-26" r="16" fill="#18202c"/>
+      <ellipse cx="4" cy="-24" rx="9" ry="8" fill="#fff"/>
+      <circle cx="6" cy="-26" r="2.4" fill="#18202c"/>
+      <path d="M12-22 24-19 12-16Z" fill="#f5a623"/>
+      <path d="M-15-34Q0-50 15-34Z" fill="var(--red)"/><circle cx="0" cy="-46" r="5" fill="#fff"/>
+      <path d="M-16-12Q0-4 16-12V-6Q0 2-16-6Z" fill="#ffd84a"/>
+      <path d="M-20 4-30 18M20 2 30 16" stroke="#18202c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-8 36-6 40M8 36 10 40" stroke="#f5a623" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <!-- Fuchs auf Snowboard -->
+    <g transform="translate(470 222) rotate(-10)">
+      <rect x="-52" y="34" width="104" height="11" rx="5.5" fill="#7b3fe4"/><rect x="-40" y="37" width="80" height="3" rx="1.5" fill="#ffd84a"/>
+      <path d="M-30 0Q-70-6-64 18Q-58 30-38 20Z" fill="#f07b2a"/><path d="M-64 18Q-58 30-46 25-56 18-60 10Z" fill="#fff"/>
+      <ellipse cx="0" cy="8" rx="26" ry="22" fill="#f07b2a"/>
+      <ellipse cx="6" cy="14" rx="13" ry="14" fill="#fff4e6"/>
+      <path d="M-12 26-16 36M12 26 16 36" stroke="#3a2a20" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-22 4-40-8M22 2 42-10" stroke="#f07b2a" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-14-24-20-46-2-30ZM14-24 22-46 4-30Z" fill="#f07b2a"/>
+      <circle cx="0" cy="-20" r="18" fill="#f07b2a"/>
+      <path d="M0-14 26-10Q18 2 0 0Z" fill="#fff4e6"/><circle cx="26" cy="-10" r="3" fill="#18202c"/>
+      <circle cx="6" cy="-22" r="2.4" fill="#18202c"/>
+      <path d="M-18-28Q0-48 18-28Z" fill="var(--blue)"/><rect x="-18" y="-30" width="36" height="6" rx="3" fill="#fff"/><circle cx="0" cy="-44" r="5" fill="#ffd84a"/>
+      <rect x="-6" y="-26" width="20" height="8" rx="4" fill="#9fd2ff" stroke="#10223d" stroke-width="2"/>
+    </g>
+    <path d="M420 262Q470 252 540 262" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+    <path d="M800 268Q860 258 930 266" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+    <g fill="#fff" id="snow"></g>
+  </svg>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--panel)}
+.who{font-weight:700}.who b{color:var(--red)}
+.status{font-size:14px;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:24px max(5vw,16px) 48px;max-width:1340px;margin:auto}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.mnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mnav h2{font-size:clamp(24px,3vw,32px);flex:1;text-align:center}
+.mnav button{width:44px;padding:0;font-size:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;font-weight:700;color:var(--mute);text-align:center;padding:4px 0}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:96px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left}
+.day:hover{border-color:var(--blue)}
+.day.out{visibility:hidden}
+.day.we{background:light-dark(#f0f6fd,#1a2a44)}
+.day .n{font-weight:700;font-size:14px}
+.day.today .n{background:var(--red);color:#fff;border-radius:999px;width:26px;height:26px;display:grid;place-items:center}
+.chip{font-size:13px;line-height:1.25;color:#fff;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;border:0;min-height:0;text-align:left;width:100%}
+@media(max-width:600px){.day{min-height:64px;padding:3px}.chip{font-size:0;height:8px;padding:0}.day .n{font-size:13px}}
+.hint{font-size:14px;color:var(--mute);margin-top:10px}
+</style>
+<div class="bar">
+  <div class="who" id="who">Nicht angemeldet</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="status" id="status">Verbinde…</span>
+    <button class="btn-p" id="addBtn">+ Aufenthalt eintragen</button>
+  </div>
+</div>
+<main class="wrap">
+  <section aria-label="Kalender">
+    <div class="tabs" id="tabs"></div>
+    <div class="mnav"><button id="prev" aria-label="Vorheriger Monat">‹</button><h2 id="mtitle"></h2><button id="next" aria-label="Nächster Monat">›</button></div>
+    <div class="grid" id="grid"></div>
+    <p class="hint">Tipp: Auf einen Tag tippen, um dort einen Aufenthalt einzutragen. Auf einen Eintrag tippen, um ihn zu ändern oder zu löschen.</p>
+  </section>
+
+<style>
+aside{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:22px;margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bk{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.bk:hover{border-color:var(--line)}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}
+.bk small,.hi small{display:block;color:var(--mute);font-size:13px}
+.hist{max-height:460px;overflow:auto}
+.hi{font-size:15px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hi:last-child{border:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;color:#fff;white-space:nowrap}
+.t-add{background:#1f8a5b}.t-del{background:var(--red)}.t-edit{background:var(--blue)}
+.empty{color:var(--mute);font-size:15px}
+</style>
+  <aside>
+    <div class="card"><h3>Belegungen</h3><ul class="list" id="blist"></ul></div>
+    <div class="card"><h3>Historie</h3><div class="hist" id="hist"></div></div>
+  </aside>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.dlg{background:var(--panel);border-radius:18px;padding:22px;width:min(440px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg h3{font-size:26px;margin-bottom:6px}
+.dlg label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.dlg input,.dlg textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.acts .del{margin-right:auto;color:var(--red)}
+.warn{color:var(--red);font-weight:700;font-size:14px;margin-top:8px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:20;max-width:92vw}
+</style>
+<div class="ov" id="nickOv" role="dialog" aria-modal="true" aria-labelledby="nickH">
+  <form class="dlg" id="nickForm">
+    <h3 id="nickH">Willkommen in der Hütte!</h3>
+    <p style="margin:0;color:var(--mute)">Gib einen Spitznamen ein. Er erscheint in der Historie bei allem, was du einträgst oder löschst.</p>
+    <label for="nickIn">Spitzname</label>
+    <input id="nickIn" maxlength="30" required autocomplete="nickname">
+    <div class="acts"><button class="btn-p" type="submit">Los geht's</button></div>
+  </form>
+</div>
+<div class="ov" id="evOv" role="dialog" aria-modal="true" aria-labelledby="evH">
+  <form class="dlg" id="evForm">
+    <h3 id="evH">Aufenthalt</h3>
+    <label for="fTitle">Wer kommt?</label>
+    <input id="fTitle" maxlength="60" required placeholder="z. B. Familie Berger">
+    <div class="row2">
+      <div><label for="fStart">Anreise</label><input type="date" id="fStart" required min="2026-12-01" max="2027-04-30"></div>
+      <div><label for="fEnd">Abreise</label><input type="date" id="fEnd" required min="2026-12-01" max="2027-04-30"></div>
+    </div>
+    <label for="fNote">Notiz (optional)</label>
+    <textarea id="fNote" rows="2" maxlength="300" placeholder="z. B. 4 Personen, Skipass schon gekauft"></textarea>
+    <div class="warn" id="warn"></div>
+    <div class="acts">
+      <button type="button" class="del" id="delBtn">Löschen</button>
+      <button type="button" id="cancelBtn">Abbrechen</button>
+      <button type="submit" class="btn-b" id="saveBtn">Speichern</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS=[[2026,11],[2027,0],[2027,1],[2027,2],[2027,3]];
+const MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const COLORS=['#d7263d','#1d5fd1','#1f8a5b','#7b3fe4','#e07a10','#0e8a9a','#c2378f','#5b6b2f'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const now=new Date();const TODAY=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+const fmt=s=>{const[y,m,d]=s.split('-');return d+'.'+m+'.'+y.slice(2)};
+const colorOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+let events=[],history=[],db=null,editing=null;
+let nick='';try{nick=localStorage.getItem('fw-nick')||''}catch(e){}
+let mi=0;{const i=MONTHS.findIndex(([y,m])=>y===now.getFullYear()&&m===now.getMonth());if(i>=0)mi=i}
+try{const s=+localStorage.getItem('fw-month');if(s>=0&&s<5&&localStorage.getItem('fw-month')!==null)mi=s}catch(e){}
+
+// Schneeflocken
+{const g=$('snow');let h='';for(let i=0;i<40;i++){const x=(i*97)%1200,r=1.5+(i%3),d=6+(i%7)*1.3,dl=-(i%9)*1.1;h+=`<circle class="flake" cx="${x}" cy="${(i*53)%60}" r="${r}" opacity=".85" style="animation-duration:${d}s;animation-delay:${dl}s"/>`}g.innerHTML=h}
+
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3800)}
+function setWho(){$('who').innerHTML=nick?`Angemeldet als <b>${esc(nick)}</b> · <button type="button" id="chg" style="min-height:32px;padding:0 10px;font-size:14px">ändern</button>`:'Nicht angemeldet';const c=$('chg');if(c)c.onclick=askNick}
+function askNick(){$('nickIn').value=nick;$('nickOv').classList.add('on');setTimeout(()=>$('nickIn').focus(),50)}
+$('nickForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nickIn').value.trim();if(!v)return;nick=v;try{localStorage.setItem('fw-nick',v)}catch(er){}$('nickOv').classList.remove('on');setWho()});
+
+function renderTabs(){$('tabs').innerHTML=MONTHS.map(([y,m],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===mi}">${MN[m].slice(0,3)} ${String(y).slice(2)}</button>`).join('')}
+function render(){
+  const[y,m]=MONTHS[mi];$('mtitle').textContent=MN[m]+' '+y;
+  $('prev').disabled=mi===0;$('next').disabled=mi===MONTHS.length-1;renderTabs();
+  const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="day out"></div>';
+  for(let d=1;d<=days;d++){
+    const s=ymd(y,m,d),wd=(first+d-1)%7;
+    const evs=events.filter(e=>e.start<=s&&s<=e.end).sort((a,b)=>a.start<b.start?-1:1);
+    h+=`<div class="day${wd>4?' we':''}${s===TODAY?' today':''}" tabindex="0" role="button" data-d="${s}" aria-label="${d}. ${MN[m]}${evs.length?', belegt: '+esc(evs.map(e=>e.title).join(', ')):''}"><span class="n">${d}</span>${evs.map(e=>`<button type="button" class="chip" data-id="${esc(e.id)}" style="background:${colorOf(e.title)}" title="${esc(e.title)} ${fmt(e.start)}–${fmt(e.end)}">${s===e.start?'→ ':''}${esc(e.title)}${s===e.end?' ←':''}</button>`).join('')}</div>`}
+  $('grid').innerHTML=h;
+  const sorted=[...events].sort((a,b)=>a.start<b.start?-1:1);
+  $('blist').innerHTML=sorted.length?sorted.map(e=>`<li class="bk" data-id="${esc(e.id)}" tabindex="0"><span class="dot" style="background:${colorOf(e.title)}"></span><div><b>${esc(e.title)}</b><small>${fmt(e.start)} – ${fmt(e.end)} · eingetragen von ${esc(e.by||'?')}</small>${e.note?`<small>${esc(e.note)}</small>`:''}</div></li>`).join(''):'<li class="empty">Noch keine Aufenthalte eingetragen. Der Winter ist noch frei!</li>';
+  const hs=[...history].sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const lab={add:['t-add','eingetragen'],del:['t-del','gelöscht'],edit:['t-edit','geändert']};
+  $('hist').innerHTML=hs.length?hs.map(x=>{const L=lab[x.action]||lab.edit;return `<div class="hi"><span class="tag ${L[0]}">${L[1]}</span><b>${esc(x.nick)}</b>: „${esc(x.title)}“ ${x.start?fmt(x.start)+' – '+fmt(x.end):''}${x.prev?`<small>vorher: ${esc(x.prev)}</small>`:''}<small>${new Date(x.ts).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}</small></div>`}).join(''):'<p class="empty">Noch keine Änderungen.</p>';
+}
+function go(i){mi=Math.max(0,Math.min(MONTHS.length-1,i));try{localStorage.setItem('fw-month',mi)}catch(e){}render()}
+$('prev').onclick=()=>go(mi-1);$('next').onclick=()=>go(mi+1);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i)});
+
+function openEv(ev,day){
+  if(!nick){askNick();return}
+  editing=ev||null;$('evH').textContent=ev?'Aufenthalt ändern':'Neuer Aufenthalt';
+  $('fTitle').value=ev?ev.title:'';$('fNote').value=ev?ev.note||'':'';
+  let st=ev?ev.start:(day||ymd(...MONTHS[mi],1));let en=ev?ev.end:st;
+  if(!ev){const d=new Date(st+'T12:00');d.setDate(d.getDate()+1);const n=ymd(d.getFullYear(),d.getMonth(),d.getDate());if(n<='2027-04-30')en=n}
+  $('fStart').value=st;$('fEnd').value=en;$('delBtn').style.display=ev?'':'none';$('warn').textContent='';
+  $('evOv').classList.add('on');setTimeout(()=>$('fTitle').focus(),50);checkOverlap();
+}
+function closeEv(){$('evOv').classList.remove('on');editing=null}
+function checkOverlap(){
+  const s=$('fStart').value,e=$('fEnd').value;let w='';
+  if(s&&e&&e<s)w='Die Abreise liegt vor der Anreise.';
+  else if(s&&e){const o=events.filter(x=>(!editing||x.id!==editing.id)&&x.start<e&&s<x.end);if(o.length)w='Achtung, überschneidet sich mit: '+o.map(x=>x.title+' ('+fmt(x.start)+'–'+fmt(x.end)+')').join(', ')}
+  $('warn').textContent=w;return w;
+}
+$('fStart').addEventListener('change',()=>{if($('fEnd').value<$('fStart').value)$('fEnd').value=$('fStart').value;checkOverlap()});
+$('fEnd').addEventListener('change',checkOverlap);
+$('cancelBtn').onclick=closeEv;
+$('addBtn').onclick=()=>openEv(null,TODAY>='2026-12-01'&&TODAY<='2027-04-30'?TODAY:null);
+
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){e.stopPropagation();openEv(events.find(x=>x.id===c.dataset.id));return}const d=e.target.closest('.day[data-d]');if(d)openEv(null,d.dataset.d)});
+$('grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.day[data-d]')){e.preventDefault();openEv(null,e.target.dataset.d)}});
+$('blist').addEventListener('click',e=>{const b=e.target.closest('.bk');if(b)openEv(events.find(x=>x.id===b.dataset.id))});
+$('blist').addEventListener('keydown',e=>{const b=e.target.closest('.bk');if(b&&e.key==='Enter')openEv(events.find(x=>x.id===b.dataset.id))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('evOv').classList.contains('on'))closeEv()});
+
+async function logH(action,ev,prev){await db.collection('history').doc(uid()).set({action,title:ev.title,start:ev.start,end:ev.end,nick,ts:Date.now(),...(prev?{prev}:{})})}
+function failMsg(err){console.error(err);toast('Speichern nicht möglich. Bitte den Besitzer um Bearbeitungsrechte für diesen Link bitten.')}
+
+$('evForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db){toast('Keine Verbindung zum gemeinsamen Speicher.');return}
+  const title=$('fTitle').value.trim(),start=$('fStart').value,end=$('fEnd').value,note=$('fNote').value.trim();
+  if(!title||!start||!end)return;if(end<start){checkOverlap();return}
+  if(start<'2026-12-01'||end>'2027-04-30'){$('warn').textContent='Bitte nur Daten zwischen 1.12.2026 und 30.4.2027.';return}
+  $('saveBtn').disabled=true;
+  try{
+    if(editing){const prev=`${editing.title} ${fmt(editing.start)} – ${fmt(editing.end)}`;const data={...editing,title,start,end,note,editedBy:nick,editedAt:Date.now()};delete data.id;
+      await db.collection('events').doc(editing.id).set(data);await logH('edit',{title,start,end},prev);toast('Geändert.')}
+    else{await db.collection('events').doc(uid()).set({title,start,end,note,by:nick,createdAt:Date.now()});await logH('add',{title,start,end});toast('Eingetragen.')}
+    closeEv();
+  }catch(err){failMsg(err)}finally{$('saveBtn').disabled=false}
+});
+$('delBtn').onclick=async()=>{
+  if(!editing||!db)return;
+  if($('delBtn').dataset.sure!=='1'){$('delBtn').dataset.sure='1';$('delBtn').textContent='Wirklich löschen?';setTimeout(()=>{$('delBtn').dataset.sure='';$('delBtn').textContent='Löschen'},4000);return}
+  $('delBtn').dataset.sure='';$('delBtn').textContent='Löschen';
+  const ev=editing;try{await db.collection('events').doc(ev.id).delete();await logH('del',ev);toast('Gelöscht. Steht weiter in der Historie.');closeEv()}catch(err){failMsg(err)}
+};
+
+setWho();render();if(!nick)askNick();
+
+(async()=>{
+  const timer=setTimeout(()=>{$('status').textContent='Verbindung dauert länger…'},10000);
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);$('status').textContent='Offline: gemeinsamer Speicher nicht erreichbar (bitte bei claude.ai anmelden).';return}
+  db.collection('events').onSnapshot(snap=>{clearTimeout(timer);events=snap.docs.map(d=>({id:d.id,...d.data()}));$('status').textContent='Live verbunden';render()},err=>{clearTimeout(timer);console.error(err);$('status').textContent='Fehler beim Laden der Termine.'});
+  db.collection('history').onSnapshot(snap=>{history=snap.docs.map(d=>d.data());render()},err=>console.error(err));
+})();
+}
+</script>
+</body>
+</html>
